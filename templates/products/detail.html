@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} – NOVASTORE{% endblock %}
+{% block content %}
+
+<div class="container">
+    <div class="product-detail">
+        <div class="gallery">
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        </div>
+        <div class="info">
+            <p class="category">{{ product.category.name }}</p>
+            <h1>{{ product.name }}</h1>
+            <p class="description">{{ product.description }}</p>
+
+            <div class="price-row">
+                <span class="price">₹{{ product.price }}</span>
+                {% if product.compare_price %}
+                <span class="compare-price">₹{{ product.compare_price }}</span>
+                {% endif %}
+            </div>
+
+            {% if product.stock > 0 %}
+            <div class="stock stock-available">✓ In Stock ({{ product.stock }} available)</div>
+            {% else %}
+            <div class="stock stock-unavailable">✗ Out of Stock</div>
+            {% endif %}
+
+            {% if product.stock > 0 %}
+            <form action="{% url 'cart_add' product.id %}" method="post">
+                {% csrf_token %}
+                <div class="quantity-row">
+                    <label for="quantity">Quantity:</label>
+                    <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock }}">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+                    Add to Cart – ₹{{ product.price }}
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if related_products %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">You May Also Like</h2>
+        </div>
+        <div class="product-grid">
+            {% for related in related_products %}
+            <div class="product-card">
+                <a href="{{ related.get_absolute_url }}">
+                    <div class="image-wrap">
+                        <img src="{{ related.image.url }}" alt="{{ related.name }}">
+                    </div>
+                </a>
+                <div class="info">
+                    <p class="product-category">{{ related.category.name }}</p>
+                    <a href="{{ related.get_absolute_url }}">
+                        <h3 class="product-name">{{ related.name }}</h3>
+                    </a>
+                    <div class="price-row">
+                        <span class="price">₹{{ related.price }}</span>
+                    </div>
+                    <form action="{% url 'cart_add' related.id %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="add-btn">Add to Cart</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

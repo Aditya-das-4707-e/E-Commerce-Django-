@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}My Profile – NOVASTORE{% endblock %}
+{% block content %}
+
+<div class="container">
+    <div class="form-card" style="max-width:600px;">
+        <h2>My Profile</h2>
+        <p style="text-align:center;color:var(--text-muted);margin-bottom:24px;">Hello, {{ user.username }}!</p>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">Update Profile</button>
+        </form>
+        <p class="form-footer"><a href="{% url 'order_history' %}">View My Orders</a></p>
+    </div>
+</div>
+
+{% endblock %}

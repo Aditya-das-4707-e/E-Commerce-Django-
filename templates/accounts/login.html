@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Login – NOVASTORE{% endblock %}
+{% block content %}
+
+<div class="container">
+    <div class="form-card">
+        <h2>Welcome Back</h2>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+            </div>
+            {% endfor %}
+            {% if form.errors %}
+            <p style="color:#ef4444;font-size:14px;margin-bottom:16px;text-align:center;">Invalid username or password.</p>
+            {% endif %}
+            <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+        <p class="form-footer">Don't have an account? <a href="{% url 'register' %}">Register</a></p>
+    </div>
+</div>
+
+{% endblock %}

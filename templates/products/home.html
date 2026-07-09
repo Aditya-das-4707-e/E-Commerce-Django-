@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}NOVASTORE – Premium Shopping{% endblock %}
+{% block content %}
+
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1>Discover <span>Premium</span> Products</h1>
+            <p>Curated collections designed for those who appreciate quality. Elevate your everyday with our handpicked essentials.</p>
+            <div class="hero-buttons">
+                <a href="{% url 'product_list' %}" class="btn btn-primary">Explore Collection</a>
+                <a href="#featured" class="btn btn-outline">Featured Items</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if categories %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Shop by Category</h2>
+            <a href="{% url 'product_list' %}" class="section-link">View All →</a>
+        </div>
+        <div class="categories-grid">
+            {% for cat in categories %}
+            <a href="{{ cat.get_absolute_url }}" class="category-card">
+                <div class="icon">{% cycle '🛍️' '📱' '💻' '👗' '⌚' '🏠' '📚' '🎮' as cat_icon %}{{ cat_icon }}</div>
+                <h3>{{ cat.name }}</h3>
+                <p>{{ cat.products.count }} items</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if featured_products %}
+<section class="section" id="featured">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Featured Products</h2>
+            <a href="{% url 'product_list' %}" class="section-link">Explore More →</a>
+        </div>
+        <div class="product-grid">
+            {% for product in featured_products %}
+            <div class="product-card">
+                {% if product.compare_price %}
+                <span class="badge">Sale</span>
+                {% endif %}
+                <a href="{{ product.get_absolute_url }}">
+                    <div class="image-wrap">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    </div>
+                </a>
+                <div class="info">
+                    <p class="product-category">{{ product.category.name }}</p>
+                    <a href="{{ product.get_absolute_url }}">
+                        <h3 class="product-name">{{ product.name }}</h3>
+                    </a>
+                    <div class="price-row">
+                        <span class="price">₹{{ product.price }}</span>
+                        {% if product.compare_price %}
+                        <span class="compare-price">₹{{ product.compare_price }}</span>
+                        {% endif %}
+                    </div>
+                    <form action="{% url 'cart_add' product.id %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="add-btn">Add to Cart</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if new_products %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">New Arrivals</h2>
+            <a href="{% url 'product_list' %}" class="section-link">View All →</a>
+        </div>
+        <div class="product-grid">
+            {% for product in new_products %}
+            <div class="product-card">
+                <span class="badge">New</span>
+                <a href="{{ product.get_absolute_url }}">
+                    <div class="image-wrap">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    </div>
+                </a>
+                <div class="info">
+                    <p class="product-category">{{ product.category.name }}</p>
+                    <a href="{{ product.get_absolute_url }}">
+                        <h3 class="product-name">{{ product.name }}</h3>
+                    </a>
+                    <div class="price-row">
+                        <span class="price">₹{{ product.price }}</span>
+                        {% if product.compare_price %}
+                        <span class="compare-price">₹{{ product.compare_price }}</span>
+                        {% endif %}
+                    </div>
+                    <form action="{% url 'cart_add' product.id %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="add-btn">Add to Cart</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

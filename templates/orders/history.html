@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}My Orders – NOVASTORE{% endblock %}
+{% block content %}
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">My Orders</h2>
+        </div>
+
+        {% if orders %}
+        <div style="display:flex;flex-direction:column;gap:16px;">
+            {% for order in orders %}
+            <div style="background:var(--bg-white);border-radius:var(--radius);padding:24px;border:1px solid var(--border);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+                    <div>
+                        <span style="font-weight:700;">Order #{{ order.id }}</span>
+                        <span style="color:var(--text-muted);font-size:14px;margin-left:12px;">{{ order.created|date:"F d, Y" }}</span>
+                    </div>
+                    <div>
+                        <span style="padding:4px 16px;border-radius:20px;font-size:12px;font-weight:600;
+                            {% if order.status == 'delivered' %}background:rgba(16,185,129,0.1);color:#10b981;
+                            {% elif order.status == 'cancelled' %}background:rgba(239,68,68,0.1);color:#ef4444;
+                            {% elif order.status == 'shipped' %}background:rgba(59,130,246,0.1);color:#3b82f6;
+                            {% else %}background:rgba(245,158,11,0.1);color:#f59e0b;
+                            {% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                <div style="font-size:14px;color:var(--text-muted);margin-bottom:12px;">
+                    {{ order.items.count }} item(s) • Shipping to {{ order.city }}, {{ order.state }}
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:20px;font-weight:700;">₹{{ order.total }}</span>
+                    <a href="{% url 'order_confirmation' order.id %}" style="font-size:14px;color:var(--accent);font-weight:600;">View Details →</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">📦</div>
+            <h3>No orders yet</h3>
+            <p>You haven't placed any orders yet. Start shopping!</p>
+            <a href="{% url 'product_list' %}" class="btn btn-primary">Start Shopping</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

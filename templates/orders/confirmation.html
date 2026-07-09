@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Order Confirmed – NOVASTORE{% endblock %}
+{% block content %}
+
+<section class="section">
+    <div class="container">
+        <div class="confirmation">
+            <div class="icon">✓</div>
+            <h1>Order Placed!</h1>
+            <p>Thank you, {{ order.full_name }}. Your order has been placed successfully.</p>
+
+            <div class="order-details">
+                <div class="row">
+                    <span>Order Number</span>
+                    <span>#{{ order.id }}</span>
+                </div>
+                <div class="row">
+                    <span>Date</span>
+                    <span>{{ order.created|date:"F d, Y" }}</span>
+                </div>
+                <div class="row">
+                    <span>Status</span>
+                    <span style="color:var(--accent);font-weight:600;">{{ order.get_status_display }}</span>
+                </div>
+                <div class="row">
+                    <span>Total</span>
+                    <span style="font-weight:700;">₹{{ order.total }}</span>
+                </div>
+                <div class="row">
+                    <span>Shipping to</span>
+                    <span>{{ order.city }}, {{ order.state }}</span>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom:16px;">Items Ordered</h3>
+            <div style="text-align:left;background:var(--bg-white);border-radius:var(--radius);padding:24px;border:1px solid var(--border);margin-bottom:32px;">
+                {% for item in order.items.all %}
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;">
+                    <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                    <span>₹{{ item.price|floatformat:2 }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <a href="{% url 'product_list' %}" class="btn btn-primary">Continue Shopping</a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

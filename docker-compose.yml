@@ -1,0 +1,42 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass123
+      MYSQL_DATABASE: novastore
+      MYSQL_USER: novastore
+      MYSQL_PASSWORD: novastore123
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    image: aditya81888/novastore:latest
+    ports:
+      - "8001:8000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: novastore
+      DB_USER: novastore
+      DB_PASSWORD: novastore123
+      DJANGO_SECRET_KEY: dango-insecure-docker-compose-change-in-production
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: "*"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - static_data:/app/staticfiles
+      - media_data:/app/media
+
+volumes:
+  mysql_data:
+  static_data:
+  media_data:

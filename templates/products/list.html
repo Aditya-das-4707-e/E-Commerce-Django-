@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}{{ category.name|default:"All Products" }} – NOVASTORE{% endblock %}
+{% block content %}
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">{{ category.name|default:"All Products" }}</h2>
+            {% if request.GET.q %}
+            <p style="color: var(--text-muted);">Search results for "{{ request.GET.q }}"</p>
+            {% endif %}
+        </div>
+
+        <div class="filter-bar">
+            <a href="{% url 'product_list' %}" class="{% if not category %}active{% endif %}">All</a>
+            {% for cat in categories %}
+            <a href="{{ cat.get_absolute_url }}" class="{% if category.slug == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+            {% endfor %}
+        </div>
+
+        {% if products %}
+        <div class="product-grid">
+            {% for product in products %}
+            <div class="product-card">
+                {% if product.compare_price %}
+                <span class="badge">Sale</span>
+                {% endif %}
+                <a href="{{ product.get_absolute_url }}">
+                    <div class="image-wrap">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    </div>
+                </a>
+                <div class="info">
+                    <p class="product-category">{{ product.category.name }}</p>
+                    <a href="{{ product.get_absolute_url }}">
+                        <h3 class="product-name">{{ product.name }}</h3>
+                    </a>
+                    <div class="price-row">
+                        <span class="price">₹{{ product.price }}</span>
+                        {% if product.compare_price %}
+                        <span class="compare-price">₹{{ product.compare_price }}</span>
+                        {% endif %}
+                    </div>
+                    <form action="{% url 'cart_add' product.id %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="add-btn">Add to Cart</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">🔍</div>
+            <h3>No products found</h3>
+            <p>Try adjusting your search or filter to find what you're looking for.</p>
+            <a href="{% url 'product_list' %}" class="btn btn-primary">View All Products</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}
